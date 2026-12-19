@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Elétrica | SENAI</title>
+<meta name="theme-color" content="#004587">
+<script>
+  // Aplica o tema antes de desenhar a página, para não piscar
+  try { document.documentElement.dataset.theme = localStorage.getItem('senai_lab_theme_v2') || 'light'; }
+  catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+<style>
+/* ---------- CORES ---------- */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f7f9fb;
+  --line: #dde3ea;
+  --line-strong: #bcc7d3;
+  --text: #16202c;
+  --muted: #566475;
+  --brand: #004587;
+  --brand-hover: #00366b;
+  --on-brand: #ffffff;
+  --brand-soft: #e5eef8;
+  --ok: #17703f;
+  --ok-soft: #e2f3e9;
+  --warn: #8a5300;
+  --warn-soft: #fdf0d8;
+  --late: #b3261e;
+  --late-soft: #fce9e7;
+  --unit-use: #1b6fc2;
+  --unit-late: #d0382e;
+  --unit-maint: #d8941c;
+  --unit-free: #d3dbe4;
+  --side: #04305c;
+  --side-text: #c5d6e8;
+  --shadow: 0 16px 48px rgba(10, 30, 55, .22);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #10161e;
+  --surface: #18212c;
+  --surface-2: #1e2935;
+  --line: #2b3948;
+  --line-strong: #46586b;
+  --text: #e8eef4;
+  --muted: #9fb0c1;
+  --brand: #7db8f2;
+  --brand-hover: #a3cdf7;
+  --on-brand: #0a1c2f;
+  --brand-soft: #1d354e;
+  --ok: #7ed3a2;
+  --ok-soft: #173527;
+  --warn: #f0bd68;
+  --warn-soft: #3a2c13;
+  --late: #ff9c93;
+  --late-soft: #431f1d;
+  --unit-use: #5ba4ea;
+  --unit-late: #f0685d;
+  --unit-maint: #e0a63f;
+  --unit-free: #364657;
+  --side: #0b1219;
+  --side-text: #a9bacb;
+  --shadow: 0 16px 48px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+/* ---------- BASE ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; }
+h2 { font-size: 1.0625rem; font-weight: 650; }
+h3 { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--unit-use); outline-offset: 2px; }
+svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- ESTRUTURA ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side {
+  position: sticky; top: 0; height: 100vh; background: var(--side); color: var(--side-text);
+  display: flex; flex-direction: column; padding: 22px 12px 14px;
+}
+.logo { display: flex; align-items: center; gap: 11px; color: #fff; padding: 0 10px 24px; font-weight: 650; line-height: 1.25; }
+.logo svg { width: 26px; height: 26px; color: #ffc53d; }
+.logo small { display: block; font-weight: 400; font-size: .8125rem; color: var(--side-text); }
+.nav { display: grid; gap: 3px; }
+.nav a, .side-btn {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; min-height: 44px;
+  color: inherit; text-decoration: none; border: 0; background: none; width: 100%; text-align: left;
+}
+.nav a:hover, .side-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav a[aria-current] { background: rgba(255,255,255,.15); color: #fff; font-weight: 600; }
+.count { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 12px; background: #fff; color: #04305c; font-size: .8125rem; font-weight: 650; text-align: center; line-height: 24px; }
+.count.late { background: #d0382e; color: #fff; }
+.count:empty { display: none; }
+.side-foot { margin-top: auto; display: grid; gap: 3px; border-top: 1px solid rgba(255,255,255,.14); padding-top: 10px; }
+.topbar { display: none; }
+main { padding: 30px 36px 56px; max-width: 1240px; width: 100%; outline: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.head p { margin-top: 4px; }
+
+/* ---------- BOTÕES E CAMPOS ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 16px;
+  border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--muted); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+.btn.danger { color: var(--late); }
+.btn.danger.solid { background: #b3261e; border-color: #b3261e; color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn svg { width: 18px; height: 18px; }
+.icon-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 8px; border: 0; background: none; color: var(--muted); flex: none; }
+.icon-btn:hover { background: var(--brand-soft); color: var(--brand); }
+.link { border: 0; background: none; padding: 6px 0; color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.field { display: grid; gap: 5px; align-content: start; }
+.field > label, .label { font-size: .875rem; font-weight: 600; }
+input, select, textarea {
+  width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+}
+textarea { resize: vertical; }
+::placeholder { color: var(--muted); opacity: .85; }
+.hint { font-size: .8125rem; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 20px; padding: 6px 14px; min-height: 36px; font-size: .875rem; }
+.chip:hover { border-color: var(--brand); }
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
+.filters { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+.filters .search { position: relative; flex: 1; }
+.filters .search svg { position: absolute; left: 12px; top: 12px; color: var(--muted); pointer-events: none; }
+.filters .search input { padding-left: 42px; }
+.filters select { width: 240px; }
+
+/* ---------- PAINÉIS E LISTAS ---------- */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.section { margin-top: 36px; }
+.section > h2 { margin-bottom: 12px; }
+.item { display: grid; align-items: center; gap: 8px 20px; padding: 15px 20px; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.loan { grid-template-columns: minmax(0, 1fr) auto auto; }
+.loan .due { text-align: right; }
+.loan .what { overflow-wrap: anywhere; }
+.actions { display: flex; align-items: center; gap: 4px; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: .8125rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.late { background: var(--late-soft); color: var(--late); }
+.tag.plain { background: var(--surface-2); color: var(--muted); }
+.empty { padding: 44px 24px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--text); font-size: 1.0625rem; margin-bottom: 4px; }
+.empty .btn { margin-top: 16px; }
+
+/* ---------- VISÃO GERAL ---------- */
+.lab { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px; }
+.lab div { padding: 18px 20px; border-left: 1px solid var(--line); }
+.lab div:first-child { border-left: 0; }
+.lab dt { color: var(--muted); font-size: .875rem; display: flex; align-items: center; gap: 8px; }
+.lab dt i, .key i { width: 10px; height: 14px; border-radius: 3px; background: var(--unit-free); flex: none; }
+.lab dd { margin: 4px 0 0; font-size: 2rem; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lab .is-late dd { color: var(--late); }
+i.use { background: var(--unit-use) !important; }
+i.late { background: var(--unit-late) !important; }
+i.maint { background: repeating-linear-gradient(135deg, var(--unit-maint) 0 3px, transparent 3px 5px) !important; box-shadow: inset 0 0 0 1px var(--unit-maint); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cols .loan { grid-template-columns: minmax(0, 1fr) auto; }
+.cols .loan .due { text-align: left; grid-row: 2; }
+.cols .loan .actions { grid-row: 1 / 3; grid-column: 2; }
+.stock li { padding: 13px 20px; border-top: 1px solid var(--line); }
+.stock li:first-child { border-top: 0; }
+.stock .line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .9375rem; }
+.stock .line span:last-child { white-space: nowrap; }
+
+/* Cada unidade do equipamento é um bloco, como disjuntores em um quadro */
+.units { display: flex; flex-wrap: wrap; gap: 3px; }
+.units i { width: 10px; height: 18px; border-radius: 3px; background: var(--unit-free); }
+.units.bar { flex-wrap: nowrap; gap: 0; height: 14px; border-radius: 4px; overflow: hidden; background: var(--unit-free); max-width: 260px; }
+.units.bar i { width: auto; height: 100%; border-radius: 0; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8125rem; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* ---------- EQUIPAMENTOS ---------- */
+.equip { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 190px auto; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 650; font-size: .875rem; }
+.person { grid-template-columns: 42px minmax(0, 1fr) auto auto; }
+.add-person { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; padding: 18px 20px; margin-bottom: 24px; }
+
+/* ---------- PROJETOS ---------- */
+.posts { display: grid; gap: 18px; max-width: 820px; }
+.post { padding: 20px 22px; }
+.post h2 { font-size: 1.1875rem; margin: 10px 0 2px; overflow-wrap: anywhere; }
+.post .body { white-space: pre-line; overflow-wrap: anywhere; margin-top: 10px; max-width: 70ch; }
+.parts { margin-top: 14px; padding: 12px 14px; background: var(--surface-2); border-radius: 8px; overflow-wrap: anywhere; }
+.talk { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
+.talk p { overflow-wrap: anywhere; }
+.comment-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+
+/* ---------- JANELAS E AVISOS ---------- */
+dialog { border: 0; padding: 0; border-radius: 14px; width: min(500px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(8, 20, 35, .55); }
+dialog form { display: grid; gap: 16px; padding: 20px 22px 22px; }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px 0 22px; }
+.dlg-head h2 { font-size: 1.25rem; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.error { background: var(--late-soft); color: var(--late); padding: 10px 14px; border-radius: 8px; font-size: .9375rem; }
+.error:empty { display: none; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 18px;
+  background: #16202c; color: #fff; border-radius: 10px; padding: 12px 18px; box-shadow: var(--shadow); width: max-content; max-width: calc(100vw - 24px);
+}
+.toast[hidden] { display: none; }
+.toast.bad { background: #8e1d17; }
+.toast button { border: 0; background: none; color: #ffc53d; font-weight: 650; padding: 4px; min-height: 32px; }
+
+/* ---------- TELAS MENORES ---------- */
+@media (max-width: 1080px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .equip { grid-template-columns: minmax(0, 1fr) auto; }
+  .equip .units-cell { grid-column: 1 / -1; grid-row: 3; }
+  .equip .place { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 800px) {
+  .app { display: block; }
+  .topbar { display: flex; align-items: center; gap: 4px; position: sticky; top: 0; z-index: 10; background: var(--side); color: #fff; padding: 8px 8px 8px 16px; }
+  .topbar .logo { padding: 0; margin-right: auto; }
+  .topbar .icon-btn { color: var(--side-text); }
+  .topbar .icon-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .side { position: fixed; inset: auto 0 0; height: auto; z-index: 10; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .side .logo, .side-foot { display: none; }
+  .nav { grid-template-columns: repeat(var(--tabs, 5), minmax(0, 1fr)); gap: 0; }
+  .nav a { flex-direction: column; gap: 2px; padding: 7px 0; font-size: .6875rem; position: relative; min-height: 52px; justify-content: center; }
+  .nav a[aria-current] { background: none; color: #fff; }
+  .nav a[aria-current] svg { color: #ffc53d; }
+  .count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; min-width: 18px; padding: 0 5px; line-height: 18px; font-size: .6875rem; }
+  main { padding: 20px 16px 100px; }
+  .head { margin-bottom: 18px; }
+  .head .long { display: none; }
+  h1 { font-size: 1.4375rem; }
+  .lab { grid-template-columns: 1fr 1fr; }
+  .lab div { padding: 13px 16px; }
+  .lab div:nth-child(odd) { border-left: 0; }
+  .lab div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .lab dd { font-size: 1.625rem; }
+  .item, .stock li, .panel-head { padding-left: 16px; padding-right: 16px; }
+  .loan, .cols .loan { grid-template-columns: minmax(0, 1fr) auto; }
+  .loan > div:first-child { grid-column: 1 / -1; }
+  .loan .due { text-align: left; grid-row: 2; }
+  .loan .actions, .cols .loan .actions { grid-row: 2; grid-column: 2; }
+  .head { flex-wrap: wrap; }
+  .filters { flex-wrap: wrap; }
+  .filters .search { flex: 1 0 100%; }
+  .filters select { flex: 1; width: auto; min-width: 0; }
+  .add-person { grid-template-columns: 1fr; padding: 16px; }
+  .person { grid-template-columns: 42px minmax(0, 1fr) auto; }
+  .person .tag { grid-column: 2; grid-row: 2; justify-self: start; }
+  .person .actions { grid-row: 1; grid-column: 3; }
+  .post { padding: 16px; }
+  .comment-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- LOGIN, CONFIRMAÇÃO E PESSOAS ---------- */
+[hidden] { display: none !important; }
+#gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--side); }
+.gate-in { width: min(420px, 100%); }
+.gate-in .logo { padding: 0 0 20px; }
+#gate-box { padding: 26px 24px; display: grid; gap: 16px; }
+#gate-box form { display: grid; gap: 14px; }
+.gate-alt { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.check input { width: 20px; height: 20px; min-height: 0; accent-color: var(--brand); }
+.check + .hint { margin-top: -12px; padding-left: 30px; }
+.notice { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: .9375rem; }
+input[readonly] { background: var(--surface-2); color: var(--muted); }
+.code { font: 650 1.625rem/1.3 ui-monospace, Consolas, monospace; letter-spacing: .04em; text-align: center; padding: 16px 8px; background: var(--brand-soft); color: var(--brand); border-radius: 10px; user-select: all; }
+.ask { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px; margin-bottom: 24px; border: 2px solid var(--brand); }
+.ask-item { font-size: 1.1875rem; margin: 4px 0; overflow-wrap: anywhere; }
+.ask-btns { display: flex; gap: 10px; flex: none; }
+i.wait { background: transparent !important; box-shadow: inset 0 0 0 2px var(--unit-use); }
+.units.bar i.wait { background: var(--brand-soft) !important; }
+.who { padding: 4px 12px 8px; font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.who b { color: #fff; }
+.hist { grid-template-columns: minmax(0, 1fr) auto; }
+.more { border-top: 1px solid var(--line); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.post-top, .say { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.post-top { align-items: center; min-height: 42px; }
+.say > div { min-width: 0; }
+@media (max-width: 800px) {
+  .ask { display: grid; padding: 16px; }
+  .ask-btns { display: grid; }
+  .hist { grid-template-columns: minmax(0, 1fr); }
+  .hist .tag { justify-self: start; }
+  .filters select { flex: 1 1 40%; }
+}
+</style>
+</head>
+<body>
+<div id="gate"><div class="gate-in">
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Lab. de Elétrica<small>SENAI</small></span></div>
+  <div class="panel" id="gate-box"></div>
+</div></div>
+<div class="app" id="app" hidden>
+  <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Lab. de Elétrica</span></div><span id="top-btns"></span></header>
+  <aside class="side">
+    <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Lab. de Elétrica<small>SENAI</small></span></div>
+    <nav class="nav" id="nav" aria-label="Principal"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript>Ative o JavaScript para usar este site.</noscript>
+
+<script type="module">
+/* =====================================================================
+   1. CONEXÃO COM O FIREBASE
+   Estes dados não são senha: quem protege o banco são as regras publicadas
+   no Firebase.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: 'AIzaSyDSijnEYWB7xe5eyD-ASqvaLAwJBvxz6Wc',
+  authDomain: 'senai-2-fbd58.firebaseapp.com',
+  projectId: 'senai-2-fbd58',
+  storageBucket: 'senai-2-fbd58.firebasestorage.app',
+  messagingSenderId: '518067147319',
+  appId: '1:518067147319:web:6a2ed90381a4b3d1a8e5b2'
+};
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {
+  getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {
+  getFirestore, collection, doc, getDoc, getDocs, onSnapshot, query, where, orderBy, limit,
+  writeBatch, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, arrayUnion, arrayRemove
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+// Endereço interno dos logins. Ninguém recebe e-mail nele.
+const LOGIN_DOMAIN = 'erickmartiins.github.io';
+const PROJECT_CATEGORIES = ['Comandos Elétricos', 'CLP/Automação', 'Instalações Prediais', 'Eletrônica de Potência'];
+const HISTORY_STEP = 200;
+
+const configured = !!firebaseConfig.apiKey;
+const app = configured ? initializeApp(firebaseConfig) : null;
+const auth = configured ? getAuth(app) : null;
+const fs = configured ? getFirestore(app) : null;
+const col = (name) => collection(fs, name);
+const ref = (name, id) => doc(fs, name, id);
+
+/* =====================================================================
+   2. ESTADO
+   ===================================================================== */
+const db = { people: [], equipment: [], open: [], recent: [], posts: [], comments: [] };
+const ui = { screen: configured ? 'loading' : 'setup', histQ: '', histWho: '', histStatus: '', eqQ: '', eqCat: '', postCat: '', drafts: {}, histLimit: HISTORY_STEP, histFull: false, invite: null, loginMsg: '' };
+let myId = null;
+let unsubs = [];
+let stopRecent = null;
+let joining = false;
+let waiting = new Set();
+
+const me = () => db.people.find((p) => p.id === myId);
+const isAdmin = () => !!me() && me().role === 'admin';
+const loans = () => {
+  const map = new Map(db.recent.map((l) => [l.id, l]));
+  db.open.forEach((l) => map.set(l.id, l));
+  return [...map.values()];
+};
+const open = () => db.open.filter((l) => l.status === 'pending' || l.status === 'active');
+const closed = () => db.recent.filter((l) => !['pending', 'active'].includes(l.status)).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+const mine = () => db.open.filter((l) => l.status === 'pending' && l.personId === myId);
+const ms = (t) => (t ? t.toMillis() : 0);
+const left = (l) => l.quantity - l.returned;
+const isLate = (l) => l.status === 'active' && l.due && ms(l.due) < Date.now();
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const byDue = (a, b) => (a.due ? ms(a.due) : 9e15) - (b.due ? ms(b.due) : 9e15);
+
+function stock(eq) {
+  const of = open().filter((l) => l.equipmentId === eq.id);
+  const wait = sum(of.filter((l) => l.status === 'pending'), left);
+  const late = sum(of.filter(isLate), left);
+  const out = sum(of, left);
+  return { out, wait, late, maint: eq.maintenance, free: Math.max(0, eq.total - eq.maintenance - out) };
+}
+
+/* =====================================================================
+   3. AJUDANTES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const str = (v) => (v === null || v === undefined ? '' : String(v));
+const esc = (v) => str(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (v) => str(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const int = (v) => Math.max(0, Math.floor(Number(v)) || 0);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const pad = (n) => String(n).padStart(2, '0');
+const byName = (a, b) => a.name.localeCompare(b.name, 'pt-BR');
+const cleanUser = (v) => norm(v).replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '');
+const suggestUser = (name) => { const w = norm(name).split(/\s+/).filter(Boolean); return cleanUser(w.length > 1 ? `${w[0]}.${w[w.length - 1]}` : w[0] || '').slice(0, 30); };
+const randomText = (n) => {
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const out = [];
+  while (out.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n * 2))) if (b < 248 && out.length < n) out.push(abc[b % 31]);
+  return out.join('');
+};
+const newCode = () => randomText(12).replace(/(.{4})(?=.)/g, '$1-');
+
+const PATHS = {
+  home: '<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>',
+  swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+  box: '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',
+  users: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>',
+  chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  save: '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M4 19h16"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/>',
+  out: '<path d="M14 4H5v16h9M10 12h10M16 8l4 4-4 4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>',
+  moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
+
+const when = (t) => { if (!t) return ''; const d = t.toDate(); return `${d.toLocaleDateString('pt-BR')} às ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toInput = (n) => { const d = new Date(n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function span(n) {
+  const min = Math.max(1, Math.floor(n / 60000));
+  if (min < 60) return `${min} min`;
+  if (min < 1440) return `${Math.floor(min / 60)} h`;
+  return plural(Math.floor(min / 1440), 'dia', 'dias');
+}
+function dueText(due) {
+  if (!due) return 'Sem prazo';
+  const d = due.toDate();
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const day = d.toDateString() === new Date().toDateString() ? 'hoje' : d.toDateString() === tomorrow.toDateString() ? 'amanhã' : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return `Até ${day}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function loanTag(l) {
+  if (l.status === 'pending') return '<span class="tag warn">Aguardando confirmação</span>';
+  if (l.status === 'declined') return '<span class="tag late">Recusado</span>';
+  if (l.status === 'cancelled') return '<span class="tag plain">Encerrado sem confirmação</span>';
+  if (l.status === 'returned') return l.due && ms(l.closedAt) > ms(l.due) ? '<span class="tag late">Devolvido com atraso</span>' : '<span class="tag ok">Devolvido</span>';
+  if (isLate(l)) return `<span class="tag late">Atrasado há ${span(Date.now() - ms(l.due))}</span>`;
+  return `<span class="tag ${!l.due ? 'plain' : ms(l.due) - Date.now() < 3600000 ? 'warn' : ''}">${dueText(l.due)}</span>`;
+}
+function units(eq) {
+  const s = stock(eq);
+  const parts = [['late', s.late], ['use', s.out - s.late - s.wait], ['wait', s.wait], ['maint', s.maint], ['', s.free]];
+  const label = `${s.free} livres, ${s.out - s.wait} em uso${s.late ? ` (${s.late} em atraso)` : ''}, ${s.wait} aguardando confirmação, ${s.maint} em manutenção`;
+  const body = eq.total <= 30 ? parts.map(([c, n]) => `<i class="${c}"></i>`.repeat(Math.max(0, n))).join('') : parts.map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join('');
+  return `<div class="units ${eq.total <= 30 ? '' : 'bar'}" role="img" aria-label="${label}" title="${label}">${body}</div>`;
+}
+
+let toastTimer;
+function toast(message, bad = false) {
+  const el = $('#toast');
+  clearTimeout(toastTimer);
+  el.className = bad ? 'toast bad' : 'toast';
+  el.textContent = message;
+  el.hidden = false;
+  toastTimer = setTimeout(() => { el.hidden = true; }, bad ? 7000 : 4000);
+}
+
+function explain(e) {
+  const c = str(e && e.code);
+  if (c.includes('permission-denied')) return 'Você não tem permissão para isso, ou o registro acabou de mudar. Atualize a página e tente de novo.';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Usuário ou senha incorretos.';
+  if (c.includes('too-many-requests')) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  if (c.includes('weak-password') || c.includes('password-does-not-meet')) return 'Escolha uma senha mais forte, com pelo menos 8 caracteres.';
+  if (c.includes('network') || c.includes('unavailable')) return 'Sem conexão com a internet. Tente de novo quando voltar.';
+  if (c.includes('operation-not-allowed')) return 'O login por e-mail/senha ainda não foi ativado no Firebase.';
+  console.error(e);
+  return 'Não foi possível concluir. Tente de novo em instantes.';
+}
+// Executa uma gravação e devolve o texto do erro, se houver
+async function attempt(fn, okMessage) {
+  if (!navigator.onLine) return 'Sem conexão com a internet. Nada foi gravado.';
+  try { await fn(); if (okMessage) toast(okMessage); return ''; } catch (e) { return explain(e); }
+}
+
+/* =====================================================================
+   4. ENTRADA
+   ===================================================================== */
+function stopAll() {
+  unsubs.forEach((f) => f());
+  if (stopRecent) stopRecent();
+  unsubs = []; stopRecent = null; myId = null; waiting = new Set();
+  for (const k in db) db[k] = [];
+  if (dlg.open) dlg.close();
+}
+async function leave(message = '') {
+  stopAll();
+  ui.loginMsg = message;
+  ui.screen = 'login';
+  if (auth.currentUser) await signOut(auth);
+  render();
+}
+function listenRecent() {
+  if (stopRecent) stopRecent();
+  stopRecent = onSnapshot(query(col('loans'), orderBy('createdAt', 'desc'), limit(ui.histLimit)), (s) => {
+    ui.histFull = s.docs.length < ui.histLimit;
+    receive('recent', s);
+  }, lost);
+}
+const lost = (e) => { if (ui.screen === 'app' || ui.screen === 'loading') leave(str(e.code).includes('permission-denied') ? 'Seu acesso não está ativo. Fale com o administrador do laboratório.' : explain(e)); };
+function receive(key, snap) {
+  db[key] = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+  waiting.delete(key);
+  if (key === 'people' && (!me() || !me().active || me().uid !== auth.currentUser.uid)) { leave('Seu acesso não está ativo. Fale com o administrador do laboratório.'); return; }
+  if (!waiting.size) { ui.screen = 'app'; render(); }
+}
+async function enter(user) {
+  stopAll();
+  ui.screen = 'loading'; render();
+  try {
+    const m = await getDoc(ref('members', user.uid));
+    if (!m.exists()) { await leave('Este acesso não existe mais. Peça um novo código ao administrador.'); return; }
+    myId = m.data().personId;
+    waiting = new Set(['people', 'equipment', 'open', 'recent', 'posts', 'comments']);
+    const listen = (key, q) => unsubs.push(onSnapshot(q, (s) => receive(key, s), lost));
+    listen('people', col('people'));
+    listen('equipment', col('equipment'));
+    listen('open', query(col('loans'), where('status', 'in', ['pending', 'active'])));
+    listen('posts', query(col('posts'), orderBy('createdAt', 'desc'), limit(100)));
+    listen('comments', query(col('comments'), orderBy('createdAt', 'desc'), limit(1000)));
+    listenRecent();
+  } catch (e) { await leave(explain(e)); }
+}
+
+const passwordFields = `
+  <div class="field"><label for="p1">Crie uma senha</label><input id="p1" name="p1" type="password" minlength="8" required autocomplete="new-password"><span class="hint">Pelo menos 8 caracteres.</span></div>
+  <div class="field"><label for="p2">Repita a senha</label><input id="p2" name="p2" type="password" minlength="8" required autocomplete="new-password"></div>
+  <p class="notice"><b>Não use a mesma senha do SENAI.</b> Crie uma senha só para este site.</p>`;
+
+const gates = {
+  setup: () => '<h1>Falta conectar o Firebase</h1><p>Cole o bloco firebaseConfig do seu projeto no início do código deste arquivo.</p>',
+  loading: () => '<h1>Carregando</h1><p class="muted">Buscando os dados do laboratório.</p>',
+  login: () => `<h1>Entrar</h1>
+    <form data-form="login">
+      <div class="field"><label for="u">Usuário</label><input id="u" name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome"></div>
+      <div class="field"><label for="p">Senha</label><input id="p" name="password" type="password" required autocomplete="current-password"></div>
+      <label class="check"><input type="checkbox" name="stay"> Continuar conectado neste aparelho</label>
+      <p class="hint">Não marque em computador compartilhado.</p>
+      <p class="error" role="alert">${esc(ui.loginMsg)}</p>
+      <button class="btn primary">Entrar</button>
+    </form>
+    <div class="gate-alt"><p>Primeira vez aqui, ou esqueceu a senha?</p><button class="btn" data-act="go-code">Usar código de acesso</button></div>`,
+  code: () => `<h1>Código de acesso</h1><p class="muted">Use o código que o administrador do laboratório entregou a você.</p>
+    <form data-form="code">
+      <div class="field"><label for="c">Código</label><input id="c" name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></div>
+      <p class="error" role="alert"></p><button class="btn primary">Continuar</button>
+    </form><div class="gate-alt"><button class="btn" data-act="go-login">Voltar para o login</button></div>`,
+  join: () => `<h1>${ui.invite.boot ? 'Primeiro administrador' : `Olá, ${esc(ui.invite.name.split(' ')[0])}`}</h1>
+    <form data-form="join">
+      ${ui.invite.boot ? `<div class="field"><label for="n">Seu nome completo</label><input id="n" name="name" required maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="u">Nome de usuário</label><input id="u" name="username" required minlength="3" maxlength="30" pattern="[a-z0-9._\\-]+" title="Letras minúsculas, números, ponto, hífen ou sublinhado" autocapitalize="none" autocomplete="username" placeholder="nome.sobrenome"></div>`
+      : `<div class="field"><label for="u">Seu usuário para entrar</label><input id="u" name="username" value="${esc(ui.invite.username)}" readonly autocomplete="username"></div>`}
+      ${passwordFields}<p class="error" role="alert"></p><button class="btn primary">Criar acesso</button>
+    </form><div class="gate-alt"><button class="btn" data-act="go-login">Cancelar</button></div>`
+};
+
+const gateForms = {
+  async login(f) {
+    const username = cleanUser(f.username);
+    if (!username) return 'Informe o usuário.';
+    const login = await getDoc(ref('logins', username));
+    if (!login.exists()) return 'Usuário ou senha incorretos.';
+    await setPersistence(auth, f.stay ? browserLocalPersistence : browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, login.data().email, f.password);
+    return '';
+  },
+  async code(f) {
+    const raw = f.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (raw.startsWith('ADMIN') && raw.length === 21) {
+      ui.invite = { boot: true, code: `ADMIN-${raw.slice(5).replace(/(.{4})(?=.)/g, '$1-')}` };
+    } else {
+      if (raw.length !== 12) return 'O código tem 12 letras e números. Confira e tente de novo.';
+      const code = raw.replace(/(.{4})(?=.)/g, '$1-');
+      const inv = await getDoc(ref('invites', code));
+      if (!inv.exists() || ms(inv.data().expiresAt) < Date.now()) return 'Código inválido, já usado ou vencido. Peça outro ao administrador.';
+      ui.invite = { code, ...inv.data() };
+    }
+    ui.screen = 'join'; render();
+    return '';
+  },
+  async join(f) {
+    if (f.p1 !== f.p2) return 'As duas senhas estão diferentes.';
+    const inv = ui.invite;
+    const username = inv.boot ? cleanUser(f.username) : inv.username;
+    if (username.length < 3) return 'O usuário precisa ter pelo menos 3 letras.';
+    if (inv.boot && !f.name.trim()) return 'Informe seu nome.';
+    joining = true;
+    let user = null;
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+      const email = `u-${randomText(20).toLowerCase()}@${LOGIN_DOMAIN}`;
+      user = (await createUserWithEmailAndPassword(auth, email, f.p1)).user;
+      const batch = writeBatch(fs);
+      const person = inv.boot ? doc(col('people')) : ref('people', inv.personId);
+      batch.set(ref('members', user.uid), { personId: person.id, code: inv.code });
+      batch.set(ref('logins', username), { email });
+      if (inv.boot) {
+        batch.set(person, { name: f.name.trim().replace(/\s+/g, ' '), specialty: '', username, role: 'admin', active: true, uid: user.uid });
+        batch.set(ref('config', 'setup'), { uid: user.uid });
+      } else {
+        batch.update(person, { uid: user.uid });
+        batch.delete(ref('invites', inv.code));
+      }
+      await batch.commit();
+    } catch (e) {
+      if (user) await deleteUser(user).catch(() => {});
+      joining = false;
+      if (str(e.code).includes('permission-denied')) return 'Este código não vale mais. Peça outro ao administrador.';
+      throw e;
+    }
+    joining = false;
+    ui.invite = null;
+    toast(`Acesso criado. Seu usuário é ${username}.`);
+    await enter(user);
+    return '';
+  }
+};
+
+/* =====================================================================
+   5. TELAS
+   ===================================================================== */
+const TABS = [['inicio', 'Início', 'home'], ['retiradas', 'Retiradas', 'swap'], ['equipamentos', 'Equipamentos', 'box'], ['projetos', 'Projetos', 'chat'], ['pessoas', 'Pessoas', 'users']];
+const tabs = () => TABS.filter(([id]) => id !== 'pessoas' || isAdmin());
+const currentTab = () => (tabs().find(([id]) => id === location.hash.slice(1)) || TABS[0])[0];
+const head = (title, sub, action = '') => `<div class="head"><div><h1>${title}</h1><p class="muted long">${sub}</p></div>${action}</div>`;
+const empty = (title, text, action = '') => `<div class="empty"><strong>${title}</strong>${text}${action ? `<br>${action}` : ''}</div>`;
+const newLoanBtn = () => (isAdmin() ? `<button class="btn primary" data-act="loan">${icon('plus')}<span>Nova retirada</span></button>` : '');
+
+const confirmPanel = () => mine().map((l) => `
+  <section class="panel ask" aria-label="Confirmação pendente">
+    <div><h2>Você retirou este equipamento?</h2>
+      <p class="ask-item"><b class="num">${l.quantity}x</b> ${esc(l.equipmentName)}</p>
+      <p class="small">${esc(l.classGroup)} · ${dueText(l.due)} · Registrado por ${esc(l.createdByName)} em ${when(l.createdAt)}</p></div>
+    <div class="ask-btns"><button class="btn primary" data-act="accept" data-id="${esc(l.id)}">Confirmar retirada</button>
+      <button class="btn" data-act="decline" data-id="${esc(l.id)}">Não fui eu</button></div>
+  </section>`).join('');
+
+const openItem = (l) => `
+  <li class="item loan"><div><h3>${esc(l.personName)}</h3>
+      <p class="what"><b class="num">${left(l)}x</b> ${esc(l.equipmentName)}${l.returned ? ` <span class="muted">(${l.returned} de ${l.quantity} já devolvidos)</span>` : ''}</p>
+      <p class="small muted">${esc(l.classGroup)} · Registrado em ${when(l.createdAt)}${l.answeredAt ? ` · Confirmado em ${when(l.answeredAt)}` : ''}${l.dueChangedAt ? ' · Prazo alterado' : ''}</p></div>
+    <div class="due">${loanTag(l)}</div>
+    ${isAdmin() ? `<div class="actions"><button class="icon-btn" data-act="due" data-id="${esc(l.id)}" title="Alterar prazo" aria-label="Alterar prazo de ${esc(l.equipmentName)}, ${esc(l.personName)}">${icon('clock')}</button>
+      ${l.status === 'active' ? `<button class="btn" data-act="return" data-id="${esc(l.id)}">Devolver</button>` : `<button class="btn" data-act="cancel" data-id="${esc(l.id)}">Encerrar</button>`}</div>` : ''}
+  </li>`;
+
+const views = {
+  inicio() {
+    const act = open().sort(byDue);
+    const st = db.equipment.map(stock);
+    const late = act.filter(isLate).length;
+    const refused = isAdmin() ? closed().filter((l) => l.status === 'declined' && Date.now() - ms(l.answeredAt) < 7 * 864e5) : [];
+    const rows = db.equipment.map((e, i) => [e, st[i]]).sort((a, b) => b[1].late - a[1].late || b[1].out - a[1].out || byName(a[0], b[0]));
+    return head('Início', late ? `${plural(late, 'retirada passou', 'retiradas passaram')} do prazo de devolução.` : 'Situação do laboratório agora.', newLoanBtn()) + `
+      <dl class="panel lab">
+        <div class="${late ? 'is-late' : ''}"><dt><i class="late"></i>Retiradas em atraso</dt><dd>${late}</dd></div>
+        <div><dt><i class="wait"></i>Aguardando confirmação</dt><dd>${act.filter((l) => l.status === 'pending').length}</dd></div>
+        <div><dt><i class="use"></i>Itens em uso</dt><dd>${sum(st, (s) => s.out - s.wait)}</dd></div>
+        <div><dt><i></i>Livres no laboratório</dt><dd>${sum(st, (s) => s.free)}</dd></div>
+      </dl>
+      ${refused.length ? `<section class="panel" style="margin-bottom:24px"><div class="panel-head"><h2>Recusadas nos últimos 7 dias</h2></div><ul>${refused.map((l) => `<li class="item"><div><h3>${esc(l.personName)} não reconheceu a retirada</h3><p>${l.quantity}x ${esc(l.equipmentName)}</p><p class="small muted">${esc(l.classGroup)} · Recusada em ${when(l.answeredAt)}. O item voltou para os livres.</p></div></li>`).join('')}</ul></section>` : ''}
+      <div class="cols">
+        <section class="panel"><div class="panel-head"><h2>Fora do laboratório</h2><a class="link" href="#retiradas">Ver histórico</a></div>
+          ${act.length ? `<ul>${act.map(openItem).join('')}</ul>` : empty('Tudo no lugar', 'Nenhum equipamento está fora agora.')}</section>
+        <section class="panel"><div class="panel-head"><h2>Equipamentos</h2><a class="link" href="#equipamentos">Ver todos</a></div>
+          ${rows.length ? `<ul class="stock">${rows.slice(0, 8).map(([e, s]) => `<li><div class="line"><span>${esc(e.name)}</span><span class="muted num">${s.free} de ${e.total} livres</span></div>${units(e)}</li>`).join('')}</ul>` : empty('Nenhum equipamento', isAdmin() ? 'Cadastre ou importe na aba Equipamentos.' : 'O administrador ainda não cadastrou nenhum.')}</section>
+      </div>`;
+  },
+
+  retiradas() {
+    const act = open().sort(byDue);
+    const names = [...new Set(closed().map((l) => l.personName))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const status = [['returned', 'Devolvidos'], ['late', 'Devolvidos com atraso'], ['declined', 'Recusados'], ['cancelled', 'Encerrados sem confirmação']];
+    return head('Retiradas', 'Todos os cadastrados podem ver este histórico.', newLoanBtn()) + `
+      <section class="panel"><div class="panel-head"><h2>Em andamento (${act.length})</h2></div>
+        ${act.length ? `<ul>${act.map(openItem).join('')}</ul>` : empty('Nenhuma retirada em andamento', 'Todos os equipamentos estão no laboratório.')}</section>
+      <section class="section"><h2>Histórico</h2>
+        <div class="filters"><div class="search">${icon('search')}<input type="search" data-filter="histQ" data-fid="histQ" value="${esc(ui.histQ)}" placeholder="Equipamento, turma ou nome" aria-label="Buscar no histórico"></div>
+          <select data-filter="histWho" data-fid="histWho" aria-label="Filtrar por pessoa"><option value="">Todas as pessoas</option>${names.map((n) => `<option ${n === ui.histWho ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+          <select data-filter="histStatus" data-fid="histStatus" aria-label="Filtrar por situação"><option value="">Todas as situações</option>${status.map(([v, t]) => `<option value="${v}" ${v === ui.histStatus ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="panel" id="results">${lists.retiradas()}</div></section>`;
+  },
+
+  equipamentos() {
+    const cats = [...new Set(db.equipment.map((e) => e.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (!cats.includes(ui.eqCat)) ui.eqCat = '';
+    return head('Equipamentos', 'Cada bloco é uma unidade do equipamento.', isAdmin() ? `<button class="btn primary" data-act="equip">${icon('plus')}<span>Cadastrar</span></button>` : '') + `
+      <div class="filters"><div class="search">${icon('search')}<input type="search" data-filter="eqQ" data-fid="eqQ" value="${esc(ui.eqQ)}" placeholder="Nome, patrimônio ou local" aria-label="Buscar equipamento"></div>
+        <select data-filter="eqCat" data-fid="eqCat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${cats.map((c) => `<option ${c === ui.eqCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="key" style="margin-bottom:12px"><span><i></i>Livre</span><span><i class="wait"></i>Aguardando</span><span><i class="use"></i>Em uso</span><span><i class="late"></i>Em atraso</span><span><i class="maint"></i>Manutenção</span></div>
+      <div class="panel" id="results">${lists.equipamentos()}</div>`;
+  },
+
+  projetos() {
+    const posts = db.posts.filter((p) => !ui.postCat || p.category === ui.postCat);
+    return head('Projetos', 'Práticas, montagens e dúvidas técnicas.', `<button class="btn primary" data-act="post">${icon('plus')}<span>Publicar</span></button>`) + `
+      <div class="chips" style="margin-bottom:18px">${['', ...PROJECT_CATEGORIES].map((c) => `<button class="chip" data-act="post-cat" data-id="${esc(c)}" data-fid="cat-${esc(c)}" aria-pressed="${c === ui.postCat}">${c || 'Todas'}</button>`).join('')}</div>
+      <div class="posts">${posts.length ? posts.map((p) => {
+        const talk = db.comments.filter((c) => c.postId === p.id).reverse();
+        const canDelete = (x) => isAdmin() || x.authorId === myId;
+        return `<article class="panel post"><div class="post-top"><span class="tag">${esc(p.category)}</span>${canDelete(p) ? `<button class="icon-btn" data-act="del-post" data-id="${esc(p.id)}" aria-label="Excluir ${esc(p.title)}" title="Excluir">${icon('trash')}</button>` : ''}</div>
+          <h2>${esc(p.title)}</h2><p class="small muted">${esc(p.authorName)} · ${when(p.createdAt)}</p><p class="body">${esc(p.description)}</p>
+          ${p.components ? `<div class="parts"><p class="label">Materiais e diagrama</p><p class="small">${esc(p.components)}</p></div>` : ''}
+          <p style="margin-top:16px"><button class="chip" data-act="like" data-id="${esc(p.id)}" data-fid="like-${esc(p.id)}" aria-pressed="${p.likes.includes(myId)}">Útil (${new Set(p.likes).size})</button></p>
+          <div class="talk">${talk.map((c) => `<div class="say"><div><p class="small"><b>${esc(c.authorName)}</b> <span class="muted">${when(c.createdAt)}</span></p><p>${esc(c.text)}</p></div>${canDelete(c) ? `<button class="icon-btn" data-act="del-comment" data-id="${esc(c.id)}" aria-label="Excluir comentário" title="Excluir">${icon('trash')}</button>` : ''}</div>`).join('')}
+            <form class="comment-form" data-form="comment" data-id="${esc(p.id)}"><input name="text" data-fid="c-${esc(p.id)}" placeholder="Escreva um comentário" aria-label="Comentário" required maxlength="1000" autocomplete="off" value="${esc(ui.drafts[p.id])}"><button class="btn">Enviar</button></form></div></article>`;
+      }).join('') : `<div class="panel">${empty(ui.postCat ? 'Nada nesta categoria' : 'Nenhum projeto publicado', 'Publique uma prática ou dúvida para começar.')}</div>`}</div>`;
+  },
+
+  pessoas() {
+    const on = db.people.filter((p) => p.active).sort(byName);
+    const off = db.people.filter((p) => !p.active).sort(byName);
+    const row = (p) => {
+      const n = open().filter((l) => l.personId === p.id).length;
+      return `<li class="item person"><span class="avatar" aria-hidden="true">${esc(p.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase())}</span>
+        <div><h3>${esc(p.name)}</h3><p class="small muted">${esc(p.username)}${p.specialty ? ` · ${esc(p.specialty)}` : ''}${n ? ` · ${plural(n, 'retirada aberta', 'retiradas abertas')}` : ''}</p></div>
+        <span class="tag ${!p.active ? 'plain' : p.uid ? (p.role === 'admin' ? '' : 'ok') : 'warn'}">${!p.active ? 'Desativado' : !p.uid ? 'Ainda não entrou' : p.role === 'admin' ? 'Administrador' : 'Professor'}</span>
+        <div class="actions">${p.active ? `${p.id !== myId ? `<button class="icon-btn" data-act="code" data-id="${esc(p.id)}" title="Gerar código de acesso" aria-label="Gerar código de acesso para ${esc(p.name)}">${icon('key')}</button>` : ''}<button class="icon-btn" data-act="person" data-id="${esc(p.id)}" title="Editar" aria-label="Editar ${esc(p.name)}">${icon('edit')}</button>` : `<button class="btn" data-act="revive" data-id="${esc(p.id)}">Reativar</button>`}</div></li>`;
+    };
+    return head('Pessoas', 'Quem pode entrar no site e retirar equipamentos.', `<button class="btn primary" data-act="person">${icon('plus')}<span>Cadastrar</span></button>`) + `
+      <section class="panel"><div class="panel-head"><h2>Ativas (${on.length})</h2></div><ul>${on.map(row).join('')}</ul></section>
+      ${off.length ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>Desativadas (${off.length})</h2></div><ul>${off.map(row).join('')}</ul></section>` : ''}`;
+  }
+};
+
+const lists = {
+  retiradas() {
+    const all = closed();
+    const q = norm(ui.histQ);
+    const wasLate = (l) => l.status === 'returned' && l.due && ms(l.closedAt) > ms(l.due);
+    const found = all.filter((l) => (!ui.histWho || l.personName === ui.histWho) && (!ui.histStatus || (ui.histStatus === 'late' ? wasLate(l) : l.status === ui.histStatus)) && norm(`${l.equipmentName} ${l.classGroup} ${l.personName}`).includes(q));
+    const more = ui.histFull ? '' : `<div class="more"><p class="small muted">Mostrando as ${ui.histLimit} retiradas mais recentes.</p><button class="btn" data-act="more">Carregar mais antigas</button></div>`;
+    if (!found.length) return (all.length ? empty('Nada encontrado', 'Nenhum registro corresponde à busca.', '<button class="btn" data-act="clear-hist">Limpar filtros</button>') : empty('Nenhum registro ainda', 'Retiradas encerradas aparecem aqui.')) + more;
+    return `<ul>${found.map((l) => {
+      const steps = [`Registrado em ${when(l.createdAt)} por ${esc(l.createdByName)}`];
+      if (l.status === 'declined') steps.push(`Recusado em ${when(l.answeredAt)}`);
+      else if (l.answeredAt) steps.push(`Confirmado em ${when(l.answeredAt)}`);
+      if (l.due) steps.push(`Prazo ${when(l.due)}${l.dueChangedAt ? ' (alterado)' : ''}`);
+      if (l.closedAt) steps.push(l.status === 'returned' ? `Devolvido em ${when(l.closedAt)}, recebido por ${esc(l.closedByName)}` : `Encerrado em ${when(l.closedAt)} por ${esc(l.closedByName)}`);
+      return `<li class="item hist"><div><h3>${esc(l.personName)}</h3><p><b class="num">${l.quantity}x</b> ${esc(l.equipmentName)} · ${esc(l.classGroup)}</p><p class="small muted">${steps.join(' · ')}</p></div>${loanTag(l)}</li>`;
+    }).join('')}</ul>${more}`;
+  },
+  equipamentos() {
+    const q = norm(ui.eqQ);
+    const found = db.equipment.filter((e) => (!ui.eqCat || e.category === ui.eqCat) && norm(`${e.name} ${e.patrimony} ${e.location} ${e.category}`).includes(q)).sort(byName);
+    if (!found.length) return db.equipment.length ? empty('Nada encontrado', 'Nenhum equipamento corresponde à busca.', '<button class="btn" data-act="clear-eq">Limpar filtros</button>')
+      : empty('Nenhum equipamento cadastrado', isAdmin() ? 'Cadastre um por um ou traga a lista do site antigo.' : 'O administrador ainda não cadastrou nenhum.', isAdmin() ? '<button class="btn" data-act="import">Trazer lista do site antigo</button>' : '');
+    return `<ul>${found.map((e) => {
+      const s = stock(e);
+      return `<li class="item equip"><div><h3>${esc(e.name)}</h3><p class="small muted">${esc([e.patrimony, e.category].filter(Boolean).join(' · '))}</p></div>
+        <p class="small place">${esc(e.location) || '<span class="muted">Local não informado</span>'}</p>
+        <div class="units-cell"><p class="small num" style="margin-bottom:5px"><b>${s.free}</b> de ${e.total} livres</p>${units(e)}</div>
+        ${isAdmin() ? `<div class="actions"><button class="icon-btn" data-act="equip" data-id="${esc(e.id)}" title="Editar" aria-label="Editar ${esc(e.name)}">${icon('edit')}</button><button class="btn" data-act="loan" data-id="${esc(e.id)}" ${s.free ? '' : 'disabled'}>Retirar</button></div>` : ''}</li>`;
+    }).join('')}</ul>`;
+  }
+};
+
+function render() {
+  const inApp = ui.screen === 'app';
+  $('#gate').hidden = inApp;
+  $('#app').hidden = !inApp;
+  if (!inApp) {
+    $('#main').innerHTML = '';
+    $('#gate-box').innerHTML = gates[ui.screen]();
+    const first = $('#gate-box input:not([readonly])');
+    if (first) first.focus();
+    return;
+  }
+  $('#gate-box').innerHTML = '';
+  const tab = currentTab();
+  const a = document.activeElement;
+  const fid = a && a.dataset ? a.dataset.fid : null;
+  const caret = fid && a.matches('input') ? a.selectionStart : null;
+  $('#main').innerHTML = confirmPanel() + views[tab]();
+  if (fid) {
+    const el = [...document.querySelectorAll('[data-fid]')].find((x) => x.dataset.fid === fid);
+    if (el) { el.focus({ preventScroll: true }); if (caret !== null) el.setSelectionRange(caret, caret); }
+  }
+  const late = open().filter(isLate).length;
+  $('#nav').style.setProperty('--tabs', tabs().length);
+  $('#nav').innerHTML = tabs().map(([id, label, ic]) => {
+    const n = id === 'retiradas' ? late || open().length : 0;
+    return `<a href="#${id}" ${id === tab ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span><span class="count ${late ? 'late' : ''}" ${n ? `aria-label="${n} ${late ? 'em atraso' : 'em andamento'}"` : ''}>${n || ''}</span></a>`;
+  }).join('');
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#side-foot').innerHTML = `<p class="who"><b>${esc(me().name)}</b><br>${isAdmin() ? 'Administrador' : 'Professor'}</p>
+    ${isAdmin() ? `<button class="side-btn" data-act="export">${icon('save')}Baixar cópia dos dados</button>` : ''}
+    <button class="side-btn" data-act="theme">${icon(dark ? 'sun' : 'moon')}${dark ? 'Tema claro' : 'Tema escuro'}</button>
+    <button class="side-btn" data-act="logout">${icon('out')}Sair</button>`;
+  $('#top-btns').innerHTML = `${isAdmin() ? `<button class="icon-btn" data-act="export" aria-label="Baixar cópia dos dados">${icon('save')}</button>` : ''}<button class="icon-btn" data-act="theme" aria-label="Alternar tema claro ou escuro">${icon(dark ? 'sun' : 'moon')}</button><button class="icon-btn" data-act="logout" aria-label="Sair">${icon('out')}</button>`;
+}
+
+/* =====================================================================
+   6. JANELAS
+   ===================================================================== */
+const dlg = $('#dlg');
+function openDialog(title, body, submitLabel, onSubmit, extra = '') {
+  dlg.innerHTML = `<div class="dlg-head"><h2 id="dlg-title">${title}</h2><button class="icon-btn" data-act="close" aria-label="Fechar">${icon('x')}</button></div>
+    <form>${body}<p class="error" role="alert"></p><div class="dlg-foot">${extra}<button type="button" class="btn" data-act="close">${submitLabel ? 'Cancelar' : 'Fechar'}</button>${submitLabel ? `<button class="btn primary">${submitLabel}</button>` : ''}</div></form>`;
+  $('form', dlg).onsubmit = async (e) => {
+    e.preventDefault();
+    if (!onSubmit) return;
+    const form = e.target;
+    const btn = $('.dlg-foot [class*=primary], .dlg-foot .solid', form);
+    if (btn.disabled) return;
+    $('.error', form).textContent = '';
+    btn.disabled = true;
+    const r = await onSubmit(Object.fromEntries(new FormData(form)));
+    btn.disabled = false;
+    if (r) $('.error', form).textContent = r;
+    else if (r !== null && form.isConnected) dlg.close();
+  };
+  if (!dlg.open) dlg.showModal();
+  const first = $('form input:not([type=hidden]):not([readonly]), form select', dlg);
+  if (first) first.focus();
+}
+function confirmDialog(title, text, label, action, okMessage) {
+  openDialog(title, `<p>${text}</p>`, label, () => attempt(action, okMessage));
+  $('.btn.primary', dlg).className = 'btn danger solid';
+}
+const dueField = (value) => `<div class="field"><label for="f-due">Devolver até</label><input id="f-due" name="due" type="datetime-local" value="${value ? toInput(value) : ''}">
+    <div class="chips">${[['2 horas', 2], ['4 horas', 4], ['1 dia', 24], ['1 semana', 168]].map(([t, h]) => `<button type="button" class="chip" data-act="due-in" data-id="${h}">${t}</button>`).join('')}<button type="button" class="chip" data-act="due-in" data-id="0">Sem prazo</button></div></div>`;
+const readDue = (v) => { const n = v ? new Date(v).getTime() : 0; return n ? Timestamp.fromMillis(n) : null; };
+const loanLine = (l) => `<p><b>${esc(l.personName)}</b>, ${left(l)}x ${esc(l.equipmentName)}</p>`;
+
+// Cria um código novo e apaga os anteriores da mesma pessoa
+async function issueCode(person, batch = writeBatch(fs)) {
+  const old = await getDocs(query(col('invites'), where('personId', '==', person.id)));
+  old.docs.forEach((d) => batch.delete(ref('invites', d.id)));
+  const code = newCode();
+  batch.set(ref('invites', code), { personId: person.id, name: person.name, username: person.username, expiresAt: Timestamp.fromMillis(Date.now() + 7 * 864e5) });
+  await batch.commit();
+  return code;
+}
+function showCode(person, code) {
+  openDialog('Código de acesso', `<p>Entregue este código para <b>${esc(person.name)}</b>, de preferência pessoalmente. Com ele, a pessoa cria a própria senha.</p>
+    <p class="code" id="code">${code}</p><p class="small">Usuário: <b>${esc(person.username)}</b>. O código vale por 7 dias e só funciona uma vez. Ele não aparece de novo, mas você pode gerar outro.</p>
+    <button type="button" class="btn" data-act="copy">Copiar código</button>`);
+}
+
+const dialogs = {
+  loan(equipId) {
+    const people = db.people.filter((p) => p.active).sort(byName);
+    openDialog('Nova retirada', `
+      <div class="field"><label for="f-who">Quem está retirando</label><select id="f-who" name="personId" required><option value="">Selecione</option>${people.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.uid ? '' : ' (ainda não entrou no site)'}</option>`).join('')}</select><span class="hint">A pessoa vai confirmar quando entrar no site.</span></div>
+      <div class="field"><label for="f-eq">Equipamento</label><select id="f-eq" name="equipmentId" required><option value="">Selecione</option>${[...db.equipment].sort(byName).map((e) => { const n = stock(e).free; return `<option value="${esc(e.id)}" ${e.id === equipId ? 'selected' : ''} ${n ? '' : 'disabled'}>${esc(e.name)} (${n} livres)</option>`; }).join('')}</select></div>
+      <div class="two"><div class="field"><label for="f-qty">Quantidade</label><input id="f-qty" name="quantity" type="number" inputmode="numeric" min="1" step="1" value="1" required><span class="hint" id="f-max"></span></div>
+      <div class="field"><label for="f-class">Turma ou bancada</label><input id="f-class" name="classGroup" required maxlength="80" autocomplete="off"></div></div>${dueField(Date.now() + 4 * 3600000)}`, 'Registrar retirada', (f) => {
+      const eq = db.equipment.find((e) => e.id === f.equipmentId);
+      const person = db.people.find((p) => p.id === f.personId);
+      if (!eq || !person) return 'Selecione a pessoa e o equipamento.';
+      const quantity = int(f.quantity), free = stock(eq).free, due = readDue(f.due);
+      if (!quantity) return 'Informe uma quantidade maior que zero.';
+      if (quantity > free) return `Só há ${plural(free, 'unidade livre', 'unidades livres')} de ${eq.name}.`;
+      if (!f.classGroup.trim()) return 'Informe a turma ou bancada.';
+      if (due && ms(due) <= Date.now()) return 'O prazo de devolução precisa ser no futuro.';
+      return attempt(() => addDoc(col('loans'), { personId: person.id, personName: person.name, equipmentId: eq.id, equipmentName: eq.name, quantity, returned: 0, classGroup: f.classGroup.trim(), due, status: 'pending', createdAt: serverTimestamp(), createdByName: me().name }), `Registrado. Falta ${person.name} confirmar.`);
+    });
+    const update = () => { const eq = db.equipment.find((e) => e.id === $('#f-eq').value); $('#f-max').textContent = eq ? `Máximo: ${stock(eq).free}` : ''; };
+    $('#f-eq').onchange = update; update();
+  },
+  return(id) {
+    const l = db.open.find((x) => x.id === id);
+    if (!l) return;
+    const n = left(l);
+    openDialog('Confirmar devolução', `${loanLine(l)}${n > 1 ? `<div class="field"><label for="f-back">Quantas unidades voltaram?</label><input id="f-back" name="qty" type="number" inputmode="numeric" min="1" max="${n}" step="1" value="${n}" required><span class="hint">Se voltar só uma parte, o restante continua em andamento.</span></div>` : ''}<p class="small muted">Depois de encerrado, o registro não pode ser alterado.</p>`, 'Confirmar devolução', (f) => {
+      const cur = db.open.find((x) => x.id === id);
+      if (!cur || cur.status !== 'active') return 'Esta retirada já foi encerrada.';
+      const qty = n > 1 ? int(f.qty) : 1;
+      if (!qty || qty > left(cur)) return `Informe um número entre 1 e ${left(cur)}.`;
+      const total = cur.returned + qty;
+      return attempt(() => updateDoc(ref('loans', id), { returned: total, status: total === cur.quantity ? 'returned' : 'active', closedAt: serverTimestamp(), closedByName: me().name }), 'Devolução registrada.');
+    });
+  },
+  cancel(id) {
+    const l = db.open.find((x) => x.id === id);
+    if (l) confirmDialog('Encerrar sem confirmação?', `${esc(l.personName)} ainda não confirmou ${l.quantity}x ${esc(l.equipmentName)}. Use isto se foi registrado por engano ou se o item já voltou. O item volta para os livres e o registro continua no histórico.`, 'Encerrar', () => updateDoc(ref('loans', id), { status: 'cancelled', closedAt: serverTimestamp(), closedByName: me().name }), 'Retirada encerrada.');
+  },
+  due(id) {
+    const l = db.open.find((x) => x.id === id);
+    if (!l) return;
+    openDialog('Alterar prazo', `${loanLine(l)}${dueField(ms(l.due))}<p class="small muted">O histórico vai mostrar que o prazo foi alterado.</p>`, 'Salvar prazo', (f) => {
+      const due = readDue(f.due);
+      if (due && ms(due) <= Date.now()) return 'O novo prazo precisa ser no futuro.';
+      return attempt(() => updateDoc(ref('loans', id), { due, dueChangedAt: serverTimestamp() }), 'Prazo atualizado.');
+    });
+  },
+  equip(id) {
+    const e = db.equipment.find((x) => x.id === id);
+    const v = e || { name: '', patrimony: '', category: '', total: 1, maintenance: 0, location: '' };
+    const cats = [...new Set(db.equipment.map((x) => x.category).filter(Boolean))];
+    openDialog(e ? 'Editar equipamento' : 'Cadastrar equipamento', `
+      <div class="field"><label for="f-name">Nome</label><input id="f-name" name="name" required maxlength="120" value="${esc(v.name)}" autocomplete="off"></div>
+      <div class="two"><div class="field"><label for="f-pat">Patrimônio</label><input id="f-pat" name="patrimony" maxlength="60" value="${esc(v.patrimony)}" autocomplete="off"></div>
+      <div class="field"><label for="f-cat">Categoria</label><input id="f-cat" name="category" list="cats" maxlength="60" value="${esc(v.category)}" autocomplete="off"><datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+      <div class="two"><div class="field"><label for="f-total">Total de unidades</label><input id="f-total" name="total" type="number" inputmode="numeric" min="1" max="9999" step="1" required value="${v.total}"></div>
+      <div class="field"><label for="f-maint">Em manutenção</label><input id="f-maint" name="maintenance" type="number" inputmode="numeric" min="0" step="1" required value="${v.maintenance}"></div></div>
+      <div class="field"><label for="f-loc">Local</label><input id="f-loc" name="location" maxlength="80" value="${esc(v.location)}" autocomplete="off"></div>`, e ? 'Salvar' : 'Cadastrar', (f) => {
+      const data = { name: f.name.trim(), patrimony: f.patrimony.trim(), category: f.category.trim(), total: int(f.total), maintenance: int(f.maintenance), location: f.location.trim() };
+      const out = e ? stock(e).out : 0;
+      if (!data.name) return 'Informe o nome do equipamento.';
+      if (data.patrimony && db.equipment.some((x) => x.id !== id && norm(x.patrimony) === norm(data.patrimony))) return 'Já existe um equipamento com este patrimônio.';
+      if (data.total < data.maintenance + out) return out ? `Há ${out} fora do laboratório: o total precisa ser de pelo menos ${out + data.maintenance}.` : 'A manutenção não pode ser maior que o total.';
+      return attempt(() => (e ? updateDoc(ref('equipment', id), data) : addDoc(col('equipment'), data)), e ? 'Equipamento atualizado.' : 'Equipamento cadastrado.');
+    }, e ? `<button type="button" class="btn danger" style="margin-right:auto" data-act="del-equip" data-id="${esc(id)}">Excluir</button>` : '');
+  },
+  person(id) {
+    const p = db.people.find((x) => x.id === id);
+    const self = id === myId;
+    openDialog(p ? 'Editar pessoa' : 'Cadastrar pessoa', `
+      <div class="field"><label for="f-name">Nome completo</label><input id="f-name" name="name" required maxlength="80" value="${esc(p && p.name)}" autocomplete="off"></div>
+      <div class="field"><label for="f-user">Usuário para entrar</label><input id="f-user" name="username" required minlength="3" maxlength="30" value="${esc(p && p.username)}" ${p ? 'readonly' : ''} autocomplete="off" autocapitalize="none" spellcheck="false"><span class="hint">${p ? 'O usuário não pode ser alterado.' : 'Sugerido a partir do nome. Você pode mudar.'}</span></div>
+      <div class="two"><div class="field"><label for="f-spec">Especialidade (opcional)</label><input id="f-spec" name="specialty" maxlength="80" value="${esc(p && p.specialty)}" autocomplete="off"></div>
+      <div class="field"><label for="f-role">Perfil</label><select id="f-role" name="role" ${self ? 'disabled' : ''}><option value="prof">Professor</option><option value="admin" ${p && p.role === 'admin' ? 'selected' : ''}>Administrador</option></select></div></div>
+      ${self ? '<p class="small muted">Você não pode tirar seu próprio perfil de administrador.</p>' : ''}`, p ? 'Salvar' : 'Cadastrar e gerar código', async (f) => {
+      const name = f.name.trim().replace(/\s+/g, ' ');
+      const data = { name, specialty: f.specialty.trim(), role: self ? 'admin' : f.role };
+      if (!name) return 'Informe o nome.';
+      if (db.people.some((x) => x.id !== id && norm(x.name) === norm(name))) return 'Já existe alguém com este nome. Confira também a lista de desativadas.';
+      if (p) return attempt(() => updateDoc(ref('people', id), data), 'Cadastro atualizado.');
+      const username = cleanUser(f.username);
+      if (username.length < 3) return 'O usuário precisa ter pelo menos 3 letras.';
+      if (db.people.some((x) => x.username === username)) return 'Este usuário já existe. Escolha outro.';
+      const person = { id: doc(col('people')).id, username, ...data };
+      let code;
+      const err = await attempt(async () => { const b = writeBatch(fs); b.set(ref('people', person.id), { ...data, username, active: true, uid: null }); code = await issueCode(person, b); });
+      if (err) return err;
+      showCode(person, code);
+      return null;
+    }, p && !self ? `<button type="button" class="btn danger" style="margin-right:auto" data-act="disable" data-id="${esc(id)}">Desativar</button>` : '');
+    if (!p) {
+      let touched = false;
+      $('#f-user').oninput = () => { touched = true; };
+      $('#f-name').oninput = (e) => { if (!touched) $('#f-user').value = suggestUser(e.target.value); };
+    }
+  },
+  code(id) {
+    const p = db.people.find((x) => x.id === id);
+    openDialog('Gerar código de acesso?', `<p>${p.uid ? `${esc(p.name)} já tem acesso. Gere um código só se a própria pessoa pediu, por exemplo porque esqueceu a senha. A senha atual deixa de funcionar quando o código for usado.` : `Um novo código para ${esc(p.name)}. O anterior deixa de funcionar.`}</p>`, 'Gerar código', async () => {
+      let code;
+      const err = await attempt(async () => { code = await issueCode(p); });
+      if (err) return err;
+      showCode(p, code);
+      return null;
+    });
+  },
+  post() {
+    openDialog('Publicar projeto ou dúvida', `
+      <div class="field"><label for="f-title">Título</label><input id="f-title" name="title" required maxlength="140" autocomplete="off"></div>
+      <div class="field"><label for="f-pcat">Área técnica</label><select id="f-pcat" name="category">${PROJECT_CATEGORIES.map((c) => `<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label for="f-desc">Descrição</label><textarea id="f-desc" name="description" rows="5" required maxlength="5000"></textarea></div>
+      <div class="field"><label for="f-comp">Materiais ou link do diagrama (opcional)</label><input id="f-comp" name="components" maxlength="1000" autocomplete="off"></div>`, 'Publicar', (f) => {
+      if (!f.title.trim() || !f.description.trim()) return 'Preencha título e descrição.';
+      ui.postCat = '';
+      return attempt(() => addDoc(col('posts'), { title: f.title.trim(), authorId: myId, authorName: me().name, category: f.category, description: f.description.trim(), components: f.components.trim(), createdAt: serverTimestamp(), likes: [] }), 'Projeto publicado.');
+    });
+  }
+};
+
+/* =====================================================================
+   7. AÇÕES
+   ===================================================================== */
+const OLD_LIST = [['Multímetro Digital Fluke 117', 'SENAI-EL-001', 'Instrumentação', 12, 'Armário A1'], ['CLP Siemens S7-1200 (CPU 1214C)', 'SENAI-AU-014', 'Automação / CLP', 8, 'Bancada Automação 02'], ['Inversor de Frequência WEG CFW500', 'SENAI-EP-008', 'Eletrônica de Potência', 6, 'Armário B3'], ['Kit Comandos Elétricos (Contatores + Relé Térmico)', 'SENAI-CE-022', 'Comandos Elétricos', 15, 'Gaveteiro Central'], ['Osciloscópio Digital Tektronix 100MHz', 'SENAI-IN-005', 'Instrumentação', 5, 'Armário A2'], ['Alicate Amperímetro True-RMS Minipa', 'SENAI-EL-019', 'Instrumentação', 10, 'Armário A1'], ['Fonte de Bancada DC Assimétrica 0-30V', 'SENAI-EL-031', 'Alimentação', 10, 'Bancadas 01 a 10']]
+  .map(([name, patrimony, category, total, location]) => ({ name, patrimony, category, total, maintenance: 0, location }));
+
+async function importOld() {
+  let items = OLD_LIST;
+  try { const saved = JSON.parse(localStorage.getItem('senai_lab_equipment_v1')); if (Array.isArray(saved) && saved.length) items = saved; } catch (e) { /* usa a lista padrão */ }
+  const clean = items.slice(0, 400).map((x) => { const total = Math.min(9999, Math.max(1, int(x.total))); return { name: str(x.name).trim().slice(0, 120), patrimony: str(x.patrimony).slice(0, 60), category: str(x.category).slice(0, 60), total, maintenance: Math.min(total, int(x.maintenance)), location: str(x.location).slice(0, 80) }; }).filter((x) => x.name);
+  openDialog('Trazer equipamentos do site antigo?', `<p>${plural(clean.length, 'equipamento será cadastrado', 'equipamentos serão cadastrados')}, com base no que está salvo neste navegador. Depois você pode editar ou excluir cada um.</p>`, 'Trazer equipamentos', () => attempt(() => { const b = writeBatch(fs); clean.forEach((x) => b.set(doc(col('equipment')), x)); return b.commit(); }, 'Equipamentos cadastrados.'));
+}
+
+async function exportAll() {
+  const err = await attempt(async () => {
+    const data = {};
+    for (const name of ['people', 'equipment', 'loans', 'posts', 'comments']) {
+      data[name] = (await getDocs(col(name))).docs.map((d) => {
+        const o = { id: d.id, ...d.data() };
+        delete o.uid;
+        for (const k in o) if (o[k] && typeof o[k].toDate === 'function') o[k] = o[k].toDate().toISOString();
+        return o;
+      });
+    }
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'senai-lab-eletrica', version: 2, exportedAt: d.toISOString(), data }, null, 2)], { type: 'application/json' }));
+    a.download = `copia-laboratorio-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, 'Cópia dos dados baixada.');
+  if (err) toast(err, true);
+}
+
+const quick = async (fn, ok) => { const err = await attempt(fn, ok); if (err) toast(err, true); };
+const answer = (id, status, ok) => quick(() => updateDoc(ref('loans', id), { status, answeredAt: serverTimestamp() }), ok);
+
+const actions = {
+  loan: dialogs.loan, return: dialogs.return, cancel: dialogs.cancel, due: dialogs.due, equip: dialogs.equip, person: dialogs.person, code: dialogs.code, post: dialogs.post,
+  import: importOld, export: exportAll,
+  close: () => dlg.close(),
+  'go-code'() { ui.screen = 'code'; render(); },
+  'go-login'() { ui.invite = null; ui.loginMsg = ''; ui.screen = 'login'; render(); },
+  logout: () => leave(),
+  accept: (id) => answer(id, 'active', 'Retirada confirmada.'),
+  decline(id) {
+    const l = db.open.find((x) => x.id === id);
+    if (l) confirmDialog('Você não retirou este item?', `${l.quantity}x ${esc(l.equipmentName)}. O administrador será avisado no site e a recusa fica no histórico.`, 'Não fui eu', () => updateDoc(ref('loans', id), { status: 'declined', answeredAt: serverTimestamp() }), 'Recusa registrada.');
+  },
+  async copy() { try { await navigator.clipboard.writeText($('#code').textContent); toast('Código copiado.'); $('[data-act=copy]', dlg).textContent = 'Código copiado'; } catch (e) { $('.error', dlg).textContent = 'Não foi possível copiar. Anote o código.'; } },
+  theme() {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('senai_lab_theme_v2', t); } catch (e) { /* sem armazenamento */ }
+    render();
+  },
+  'due-in'(h) { $('#f-due').value = Number(h) ? toInput(Date.now() + Number(h) * 3600000) : ''; },
+  'del-equip'(id) {
+    const e = db.equipment.find((x) => x.id === id);
+    if (stock(e).out) { $('.error', dlg).textContent = 'Há unidades fora do laboratório. Registre a devolução antes de excluir.'; return; }
+    confirmDialog('Excluir equipamento?', `${esc(e.name)} sai da lista. O histórico de retiradas é mantido.`, 'Excluir', () => deleteDoc(ref('equipment', id)), 'Equipamento excluído.');
+  },
+  disable(id) {
+    const p = db.people.find((x) => x.id === id);
+    const n = open().filter((l) => l.personId === id).length;
+    if (n) { $('.error', dlg).textContent = `${p.name} tem ${plural(n, 'retirada aberta', 'retiradas abertas')}. Encerre antes de desativar.`; return; }
+    confirmDialog('Desativar pessoa?', `${esc(p.name)} não poderá mais entrar no site nem retirar equipamentos. O histórico é mantido e você pode reativar depois.`, 'Desativar', () => updateDoc(ref('people', id), { active: false }), 'Pessoa desativada.');
+  },
+  revive: (id) => quick(() => updateDoc(ref('people', id), { active: true }), 'Pessoa reativada.'),
+  'post-cat'(c) { ui.postCat = c; render(); },
+  like(id) { const p = db.posts.find((x) => x.id === id); quick(() => updateDoc(ref('posts', id), { likes: p.likes.includes(myId) ? arrayRemove(myId) : arrayUnion(myId) })); },
+  'del-post'(id) { const p = db.posts.find((x) => x.id === id); confirmDialog('Excluir projeto?', `“${esc(p.title)}” será apagado. Não dá para desfazer.`, 'Excluir', () => deleteDoc(ref('posts', id)), 'Projeto excluído.'); },
+  'del-comment'(id) { confirmDialog('Excluir comentário?', 'Não dá para desfazer.', 'Excluir', () => deleteDoc(ref('comments', id)), 'Comentário excluído.'); },
+  'clear-hist'() { ui.histQ = ui.histWho = ui.histStatus = ''; render(); },
+  'clear-eq'() { ui.eqQ = ui.eqCat = ''; render(); },
+  more() { ui.histLimit += HISTORY_STEP; listenRecent(); }
+};
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  try { await actions[b.dataset.act](b.dataset.id); } finally { b.disabled = false; }
+});
+document.addEventListener('input', (e) => {
+  const key = e.target.dataset.filter;
+  if (key) { ui[key] = e.target.value; $('#results').innerHTML = lists[currentTab()](); }
+  const form = e.target.closest('[data-form="comment"]');
+  if (form) ui.drafts[form.dataset.id] = e.target.value;
+});
+document.addEventListener('submit', async (e) => {
+  const kind = e.target.dataset.form;
+  if (!kind) return;
+  e.preventDefault();
+  const form = e.target;
+  const btn = $('button', form);
+  if (btn.disabled) return;
+  const f = Object.fromEntries(new FormData(form));
+  btn.disabled = true;
+  if (kind === 'comment') {
+    const postId = form.dataset.id;
+    if (f.text.trim()) await quick(async () => { await addDoc(col('comments'), { postId, authorId: myId, authorName: me().name, text: f.text.trim(), createdAt: serverTimestamp() }); ui.drafts[postId] = ''; render(); });
+  } else {
+    let msg;
+    try { msg = navigator.onLine ? await gateForms[kind](f) : 'Sem conexão com a internet.'; } catch (err) { msg = explain(err); }
+    if (msg && form.isConnected) $('.error', form).textContent = msg;
+  }
+  btn.disabled = false;
+});
+window.addEventListener('hashchange', () => { if (ui.screen !== 'app') return; render(); window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); });
+// Atualiza os prazos a cada minuto
+setInterval(() => { if (ui.screen === 'app' && !dlg.open && ['inicio', 'retiradas'].includes(currentTab())) render(); }, 60000);
+
+render();
+if (configured) onAuthStateChanged(auth, (user) => {
+  if (joining) return;
+  if (user) enter(user);
+  else if (ui.screen === 'loading' || ui.screen === 'app') leave();
+});
+</script>
+</body>
+</html>
